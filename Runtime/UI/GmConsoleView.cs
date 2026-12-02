@@ -61,33 +61,35 @@ namespace UniGM
                 skin.DrawSolid(rect, skin.CmdBack);
 
             float tool = skin.Px(26);
-            float input = skin.Px(34);
+            float input = skin.Px(26);
             DrawToolbar(new Rect(rect.x, rect.y, rect.width, tool), skin);
-            DrawList(new Rect(rect.x, rect.y + tool + skin.Px(4), rect.width, rect.height - tool - input - skin.Px(12)), skin);
+            DrawList(new Rect(rect.x, rect.y + tool + skin.Px(4), rect.width, rect.height - tool - input - skin.Px(8)), skin);
             DrawInput(new Rect(rect.x, rect.yMax - input, rect.width, input), skin);
         }
 
         private void HandleKeys()
         {
-            Event current = Event.current;
-            if (current.type == EventType.KeyUp && (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter))
-                _enterHeld = false;
-
-            if (current.type != EventType.KeyDown)
-                return;
-
-            if (GUI.GetNameOfFocusedControl() != InputControl)
-                return;
-
-            if ((current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter) && !_enterHeld)
+            bool enterDown = GmInput.GetSubmitGMCommandShortcutKeyTriggered(out _)
+                || GmInput.GetSubmitGMCommandKeypadShortcutKeyTriggered(out _);
+            if (!enterDown)
             {
-                _enterHeld = true;
-                _pendingLine = _input;
-                _input = string.Empty;
-                _historyIndex = -1;
-                _submit = true;
-                current.Use();
+                _enterHeld = false;
+                return;
             }
+
+            if (_enterHeld || GUI.GetNameOfFocusedControl() != InputControl)
+                return;
+
+            _enterHeld = true;
+            _pendingLine = _input;
+            _input = string.Empty;
+            _historyIndex = -1;
+            _submit = true;
+
+            Event current = Event.current;
+            if (current.type == EventType.KeyDown
+                && (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter))
+                current.Use();
         }
 
         private void ApplyChanges()
@@ -236,12 +238,12 @@ namespace UniGM
                 {
                     GmLine line = _lines[i];
                     if (line.Kind == GmLineKind.Echo)
-                        y += skin.Px(8);
+                        y += skin.Px(4);
                     ApplyLineStyle(line.Kind, skin);
                     _content.text = LineText(line);
                     float rowHeight = _rowHeights[i];
                     GUI.Label(new Rect(skin.Px(2), y, width - skin.Px(6), rowHeight), _content, skin.Cmd);
-                    y += rowHeight + skin.Px(1);
+                    y += rowHeight;
                 }
             }
 
@@ -259,7 +261,7 @@ namespace UniGM
                 skin.Cmd.normal.textColor = title ? skin.CmdEcho : skin.CmdText;
                 _content.text = _usageLines[i];
                 GUI.Label(new Rect(skin.Px(2), y, textWidth, _usageLineHeights[i]), _content, skin.Cmd);
-                y += _usageLineHeights[i] + skin.Px(title ? 4 : 2);
+                y += _usageLineHeights[i] + skin.Px(title ? 2 : 1);
             }
         }
 
@@ -293,7 +295,7 @@ namespace UniGM
                     _usageLines.Add(_usage[i].Name);
                     _usageLineHeights.Add(nameHeight);
                     _usageBold.Add(true);
-                    usageTop += nameHeight + skin.Px(4);
+                    usageTop += nameHeight + skin.Px(2);
 
                     skin.Cmd.fontStyle = FontStyle.Normal;
                     string hint = _usage[i].Hint ?? string.Empty;
@@ -305,14 +307,14 @@ namespace UniGM
 
                         string shown = PresentUsageLine(lines[n]);
                         _content.text = shown;
-                        float lineHeight = Mathf.Max(skin.Px(18), skin.Cmd.CalcHeight(_content, textWidth));
+                        float lineHeight = skin.Cmd.CalcHeight(_content, textWidth);
                         _usageLines.Add(shown);
                         _usageLineHeights.Add(lineHeight);
                         _usageBold.Add(false);
-                        usageTop += lineHeight + skin.Px(2);
+                        usageTop += lineHeight + skin.Px(1);
                     }
 
-                    usageTop += skin.Px(6);
+                    usageTop += skin.Px(4);
                 }
 
                 _contentHeight = Mathf.Max(usageTop, skin.Px(20));
@@ -326,12 +328,12 @@ namespace UniGM
             for (int i = 0; i < _lines.Count; i++)
             {
                 if (_lines[i].Kind == GmLineKind.Echo)
-                    y += skin.Px(8);
+                    y += skin.Px(4);
                 ApplyLineStyle(_lines[i].Kind, skin);
                 _content.text = LineText(_lines[i]);
-                float rowHeight = Mathf.Max(skin.Px(20), skin.Cmd.CalcHeight(_content, textWidth));
+                float rowHeight = skin.Cmd.CalcHeight(_content, textWidth);
                 _rowHeights[i] = rowHeight;
-                y += rowHeight + skin.Px(1);
+                y += rowHeight;
             }
 
             _contentHeight = y + skin.Px(8);
@@ -345,7 +347,7 @@ namespace UniGM
 
             string syntax = line.Substring(0, hash).TrimEnd();
             string comment = line.Substring(hash).TrimStart();
-            return syntax + "  <color=#8C8C8C>" + comment + "</color>";
+            return syntax + "  <color=#C8C8C8>" + comment + "</color>";
         }
 
         private static string LineText(GmLine line)
@@ -382,7 +384,7 @@ namespace UniGM
                 && GUI.GetNameOfFocusedControl() != InputControl)
             {
                 skin.MutedStyle.normal.textColor = skin.CmdDim;
-                skin.DrawText(new Rect(field.x + skin.Px(10), field.y, field.width - skin.Px(12), field.height), skin.MutedStyle, "输入命令");
+                skin.DrawText(new Rect(field.x + skin.Px(8), field.y, field.width - skin.Px(10), field.height), skin.MutedStyle, "输入命令");
                 skin.MutedStyle.normal.textColor = skin.Muted;
             }
 

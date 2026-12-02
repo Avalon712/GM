@@ -1,7 +1,9 @@
 {
     "name": "UniGM.Runtime",
     "rootNamespace": "UniGM",
-    "references": [],
+    "references": [
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -43,25 +43,13 @@ namespace UniGM
         public static bool IsTyping { get; private set; }
 
         /// <summary>
-        /// 创建 GM 窗口并开始接收 Debug 日志。由游戏启动流程调用。
-        /// <paramref name="input"/> 提供按键和鼠标状态，重复调用会换成新的实现。
-        /// </summary>
-        public static void Initialize(IGmInput input)
-        {
-            GmInput.Bind(input);
-            GmLogHub.Subscribe();
-            GMManager.Ensure();
-        }
-
-#if ENABLE_LEGACY_INPUT_MANAGER
-        /// <summary>
-        /// 旧输入系统可用时，用内置的 F1、鼠标左键、回车和小键盘回车打开 GM。
+        /// 创建 GM 窗口并开始接收 Debug 日志。快捷键和鼠标来自 Input System。由游戏启动流程调用。
         /// </summary>
         public static void Initialize()
         {
-            Initialize(new LegacyGmInput());
+            GmLogHub.Subscribe();
+            GMManager.Ensure();
         }
-#endif
 
         static GM()
         {

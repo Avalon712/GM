@@ -23,8 +23,8 @@ namespace UniGM
         public readonly Color RowHover = new Color(1f, 1f, 1f, 0.050f);
         public readonly Color Select = new Color(0.173f, 0.365f, 0.529f, 1f);
         public readonly Color DetailBack = new Color(0.157f, 0.157f, 0.157f, 1f);
-        public readonly Color CmdBack = new Color(0.157f, 0.157f, 0.157f, 1f);
-        public readonly Color CmdText = new Color(0.820f, 0.820f, 0.820f, 1f);
+        public readonly Color CmdBack = new Color(0.040f, 0.040f, 0.040f, 1f);
+        public readonly Color CmdText = new Color(0.940f, 0.940f, 0.940f, 1f);
         public readonly Color CmdEcho = new Color(0.930f, 0.930f, 0.930f, 1f);
         public readonly Color CmdDim = new Color(0.550f, 0.550f, 0.550f, 1f);
         public readonly Color CmdWarn = new Color(1f, 0.820f, 0.310f, 1f);
@@ -101,7 +101,7 @@ namespace UniGM
             Detail = Make(11, FontStyle.Normal, Text, TextAnchor.UpperLeft);
             Cmd = Make(11, FontStyle.Normal, CmdText, TextAnchor.UpperLeft);
             Cmd.richText = true;
-            CmdInput = Make(12, FontStyle.Normal, CmdEcho, TextAnchor.MiddleLeft);
+            CmdInput = Make(11, FontStyle.Normal, CmdEcho, TextAnchor.MiddleLeft);
 
             Log.wordWrap = false;
             Log.clipping = TextClipping.Clip;
@@ -117,8 +117,8 @@ namespace UniGM
             Detail.wordWrap = true;
             Detail.padding = new RectOffset((int)Px(10), (int)Px(8), (int)Px(4), (int)Px(2));
             Cmd.wordWrap = true;
-            Cmd.padding = new RectOffset((int)Px(2), (int)Px(2), (int)Px(1), (int)Px(1));
-            CmdInput.padding = new RectOffset((int)Px(8), (int)Px(8), (int)Px(6), (int)Px(4));
+            Cmd.padding = new RectOffset((int)Px(2), (int)Px(2), 0, 0);
+            CmdInput.padding = new RectOffset((int)Px(8), (int)Px(8), (int)Px(2), (int)Px(2));
             CmdInput.normal.background = White;
             CmdInput.focused.background = White;
             CmdInput.hover.background = White;

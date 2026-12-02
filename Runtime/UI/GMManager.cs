@@ -35,6 +35,7 @@ namespace UniGM
         private bool _hideRequested;
         private int _tabRequest = -1;
         private bool _f1Held;
+        private bool _escapeHeld;
         private bool _dragging;
         private bool _resizing;
         private bool _focusInput;
@@ -115,9 +116,9 @@ namespace UniGM
 
             _scale = Mathf.Clamp(Mathf.Min(Screen.width / 1920f, Screen.height / 1080f), 1.35f, 2f);
             _skin.Ensure(_scale);
-            _titleH = _skin.Px(40f);
-            _tabH = _skin.Px(34f);
-            _pad = _skin.Px(14f);
+            _titleH = _skin.Px(30f);
+            _tabH = _skin.Px(26f);
+            _pad = _skin.Px(10f);
             if (!_ready)
             {
                 LoadWindow();
@@ -125,10 +126,9 @@ namespace UniGM
             }
 
             TrackPointer();
+            TrackHotkeys();
             if (Event.current.type == EventType.Layout)
                 ApplyWindowChanges();
-
-            TrackHotkeys();
 
             GUISkin previousSkin = GUI.skin;
             Color previousColor = GUI.color;
@@ -169,6 +169,8 @@ namespace UniGM
 
             if (!GmInput.GetOpenOrCloseGMShortcutKeyTriggered(out _))
                 _f1Held = false;
+            if (!GmInput.GetCloseGMShortcutKeyTriggered(out _))
+                _escapeHeld = false;
 
             if (_hideRequested)
             {
@@ -242,28 +244,19 @@ namespace UniGM
 
         private void TrackHotkeys()
         {
-            Event current = Event.current;
-            if (current.type == EventType.KeyUp && current.keyCode == KeyCode.F1)
-                _f1Held = false;
-
-            if (current.type != EventType.KeyDown)
-                return;
-
-            if (current.keyCode == KeyCode.F1 && !_f1Held)
+            if (GmInput.GetOpenOrCloseGMShortcutKeyTriggered(out _) && !_f1Held)
             {
                 _f1Held = true;
                 _toggleRequested = true;
-                current.Use();
-                return;
             }
 
-            if (current.keyCode == KeyCode.Escape && _visible)
+            if (_visible && GmInput.GetCloseGMShortcutKeyTriggered(out _) && !_escapeHeld)
             {
+                _escapeHeld = true;
                 if (GUI.GetNameOfFocusedControl() == GmConsoleView.InputControl)
                     GUI.FocusControl(null);
                 else
                     _hideRequested = true;
-                current.Use();
             }
         }
 
@@ -372,7 +365,8 @@ namespace UniGM
                 _skin.MutedStyle.alignment = TextAnchor.MiddleLeft;
             }
 
-            Rect close = new Rect(_window.xMax - _skin.Px(42), _window.y + _skin.Px(8), _skin.Px(28), _skin.Px(28));
+            float closeSize = Mathf.Max(_skin.Px(18), _titleH - _skin.Px(8));
+            Rect close = new Rect(_window.xMax - closeSize - _skin.Px(6), _window.y + (_titleH - closeSize) * 0.5f, closeSize, closeSize);
             if (_skin.Button(close, "X", false, _skin.ButtonFace))
                 _hideRequested = true;
 
@@ -381,7 +375,7 @@ namespace UniGM
             float tabGap = _skin.Px(2);
             float tabPad = _skin.Px(8);
             float tabY = _window.y + _titleH;
-            float tabHeight = _tabH - _skin.Px(6);
+            float tabHeight = _tabH - _skin.Px(4);
             float tabX = _window.x + _pad;
             float consoleWidth = _skin.Measure(_skin.Tab, "Console").x + tabPad * 2f;
             float commandWidth = _skin.Measure(_skin.Tab, "GM").x + tabPad * 2f;
@@ -403,9 +397,9 @@ namespace UniGM
 
             Rect content = new Rect(
                 _window.x + _pad,
-                contentTop + _skin.Px(8),
+                contentTop + _skin.Px(4),
                 _window.width - _pad * 2f,
-                _window.height - (contentTop - _window.y) - _pad - _skin.Px(8));
+                _window.height - (contentTop - _window.y) - _pad - _skin.Px(4));
 
             if (_tab == 0)
                 _debug.Draw(content, _skin);
@@ -420,9 +414,16 @@ namespace UniGM
                 _focusInput = false;
             }
 
-            Rect grip = new Rect(_window.xMax - _skin.Px(18), _window.yMax - _skin.Px(18), _skin.Px(14), _skin.Px(14));
+            Rect grip = new Rect(_window.xMax - _skin.Px(22), _window.yMax - _skin.Px(22), _skin.Px(20), _skin.Px(20));
             if (Event.current.type == EventType.Repaint)
-                _skin.DrawSolid(grip, _skin.ButtonHover);
+            {
+                _skin.MutedStyle.alignment = TextAnchor.LowerRight;
+                _skin.MutedStyle.normal.textColor = _skin.Text;
+                _skin.DrawText(grip, _skin.MutedStyle, "⤡");
+                _skin.MutedStyle.alignment = TextAnchor.MiddleLeft;
+                _skin.MutedStyle.normal.textColor = _skin.Muted;
+            }
+
             HandleResize(grip);
         }
 

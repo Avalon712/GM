@@ -25,71 +25,19 @@ https://github.com/Avalon712/GM.git
 
 在项目的 `Packages` 目录下创建一个子目录，名称取 **org.avalon712.gm**，把仓库内容放进这个目录。Unity 会识别其中的 `package.json`，并把包加入项目。
 
-本包不依赖其他 Unity 包。定义了 `ENABLE_LEGACY_INPUT_MANAGER` 时，可以直接调用无参的 `GM.Initialize()`，内部使用旧输入系统。没有旧输入时，这个无参方法不会参与编译，需要自己实现 `IGmInput` 再传入。
+本包依赖 Input System，版本不低于 1.0.0。快捷键和鼠标都从 Input System 读取，不使用旧输入系统。
 
 ---
 
 ## 打开界面
 
-游戏启动时调用一次。旧输入系统可用时：
+游戏启动时调用一次：
 
 ```csharp
 GM.Initialize();
 ```
 
-只有 Input System 时，无参方法不存在，传入自己的 `IGmInput`：
-
-```csharp
-GM.Initialize(new MyGmInput());
-```
-
-`IGmInput` 的六个方法分别表示：打开或关闭窗口、拖动或缩放、回车提交、小键盘回车提交、上一条历史、下一条历史。返回值是该键是否正按住，`shortcutKeyName` 是界面上显示的键名。框架不引用 Input System。下面是一种自己实现的写法：
-
-```csharp
-using UniGM;
-using UnityEngine;
-
-public sealed class MyGmInput : IGmInput
-{
-    public bool GetOpenOrCloseGMShortcutKeyTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "F1";
-        return Input.GetKey(KeyCode.F1);
-    }
-
-    public bool GetDragOrResizeGMPointerTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "Left Mouse";
-        return Input.GetMouseButton(0);
-    }
-
-    public bool GetSubmitGMCommandShortcutKeyTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "Enter";
-        return Input.GetKey(KeyCode.Return);
-    }
-
-    public bool GetSubmitGMCommandKeypadShortcutKeyTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "KeypadEnter";
-        return Input.GetKey(KeyCode.KeypadEnter);
-    }
-
-    public bool GetShowPreviousGMCommandShortcutKeyTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "↑";
-        return Input.GetKey(KeyCode.UpArrow);
-    }
-
-    public bool GetShowNextGMCommandShortcutKeyTriggered(out string shortcutKeyName)
-    {
-        shortcutKeyName = "↓";
-        return Input.GetKey(KeyCode.DownArrow);
-    }
-}
-```
-
-这一步会创建窗口并开始接收 `Debug` 日志。包内不会自己用 `RuntimeInitializeOnLoadMethod` 启动。
+这一步会创建窗口并开始接收 `Debug` 日志。包内不会自己用 `RuntimeInitializeOnLoadMethod` 启动。按键是固定的：F1 打开或关闭，鼠标左键拖动和缩放，Enter 或小键盘 Enter 提交命令，↑↓ 翻历史，Esc 取消输入焦点或关闭窗口。
 
 然后：
 
@@ -298,7 +246,7 @@ GM.Unregister<GmSampleTeam>();
 ## 常见问题
 
 **Q: Play 之后没有 GM 按钮？**  
-A: 确认启动流程调用了 `GM.Initialize`，并且传入的 `IGmInput` 能读到打开窗口、拖动和提交命令这几个快捷键。
+A: 确认启动流程调用了 `GM.Initialize`，并且项目启用了 Input System，当前有键盘和鼠标设备。
 
 **Q: 参数一直解析失败？**  
 A: 输入 `help -arg` 看写法。字符串必须是英文双引号；整数向量是 `i(1,2)` 这种形式，不是 `(1,2)`。
