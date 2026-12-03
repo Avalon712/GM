@@ -1,0 +1,74 @@
+@import url("unity-theme://default");
+
+:root,
+.unity-label,
+.unity-text-element,
+.unity-button,
+.unity-base-field,
+.unity-base-field__input,
+.unity-text-field {
+    -unity-font-definition: url("/Packages/org.avalon712.gm/Runtime/Content/SourceHanSansCN-Normal SDF.asset");
+    -unity-font-style: normal;
+    --unity-cursor-color: rgb(255, 255, 255);
+}
+
+.unity-text-field__input,
+.unity-base-text-field__input {
+    --unity-cursor-color: rgb(255, 255, 255);
+}
+
+.gm-caret-hidden {
+    --unity-cursor-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroller--vertical {
+    width: 12px;
+    min-width: 12px;
+    max-width: 12px;
+    background-color: rgb(38, 38, 38);
+    border-width: 0;
+}
+
+.unity-scroller--horizontal {
+    display: none;
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button {
+    height: 12px;
+    min-height: 12px;
+    max-height: 12px;
+    margin: 0;
+    padding: 0;
+    background-color: rgb(38, 38, 38);
+    background-image: none;
+    border-width: 0;
+    font-size: 8px;
+    color: rgb(180, 180, 180);
+}
+
+.unity-scroller__slider {
+    margin: 0;
+    background-color: rgb(38, 38, 38);
+    border-width: 0;
+}
+
+.unity-base-slider__tracker {
+    background-color: rgb(38, 38, 38);
+    background-image: none;
+    border-width: 0;
+}
+
+.unity-base-slider__dragger {
+    width: 8px;
+    background-color: rgb(118, 118, 118);
+    background-image: none;
+    border-width: 0;
+    border-radius: 4px;
+    margin-left: 2px;
+    margin-right: 2px;
+}
+
+.unity-base-slider__dragger:hover {
+    background-color: rgb(150, 150, 150);
+}

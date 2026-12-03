@@ -13,7 +13,7 @@
     "GM",
     "Console",
     "Debug",
-    "IMGUI"
+    "UI Toolkit"
   ],
   "license": "MIT",
   "category": "Scripting",

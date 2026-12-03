@@ -5,6 +5,16 @@
 - **Unity**：2022.3+
 - **命名空间**：`UniGM`
 
+默认会编译并打进包体。UI 资源在 `Runtime/Content`（不在 Resources），编辑器下用 AssetDatabase 加载；真机构建时通过临时加入 **Preloaded Assets** 拉进依赖，构建结束后还原工程设置，不改动包内目录。
+
+若正式包不需要 GM，在对应平台的 **Scripting Define Symbols** 里加上：
+
+```text
+GM_UNSUPPORTED
+```
+
+此时 `UniGM.Runtime` 不参与编译，构建时也不会把 `GmRuntimeAssets` 及其字体等依赖打进包体。去掉该宏后恢复正常。
+
 ---
 
 ## 安装

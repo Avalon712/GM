@@ -2,7 +2,8 @@
     "name": "UniGM.Runtime",
     "rootNamespace": "UniGM",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -10,7 +11,9 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
+    "defineConstraints": [
+        "!GM_UNSUPPORTED"
+    ],
     "versionDefines": [],
     "noEngineReferences": false
 }
